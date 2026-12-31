@@ -1,0 +1,36 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Test before packaging
+        run: |
+          for f in *.js tests/*.js; do node --check "$f"; done
+          node tests/core.test.js
+      - name: Build extension zip
+        run: |
+          zip -r frameboard.zip \
+            manifest.json core.js background.js \
+            newtab.html newtab.css newtab.js \
+            popup.html popup.css popup.js \
+            icons wallpaper-knight.webp \
+            README.md LICENSE
+          ls -lh frameboard.zip
+          unzip -l frameboard.zip
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: frameboard.zip
+          generate_release_notes: true
