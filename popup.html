@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Save to Frameboard</title>
+<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="head">
+    <img src="icons/icon32.png" alt="" width="22" height="22">
+    <strong id="brand-name">Frameboard</strong>
+    <span>quick save</span>
+  </div>
+  <label>Title<input id="title" type="text" autocomplete="off"></label>
+  <label>URL<input id="url" type="text" autocomplete="off" spellcheck="false"></label>
+  <label>Board<select id="board"></select></label>
+  <p id="note" class="note" hidden></p>
+  <div class="row">
+    <button id="open" type="button" class="ghost">Open boards</button>
+    <button id="save" type="button" class="primary">Save</button>
+  </div>
+  <script src="core.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>New Tab</title>
+<link rel="stylesheet" href="newtab.css">
+</head>
+<body data-wallpaper="crimson" data-layout="sleek" data-arrangement="center-stage">
+  <div id="wallpaper" aria-hidden="true"></div>
+  <video id="wallpaper-video" aria-hidden="true" muted loop playsinline hidden></video>
+  <div id="dim" aria-hidden="true"></div>
+  <div id="glow" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="clock-block" aria-label="Clock">
+      <span id="clock">--:--</span>
+      <span id="date-line"><span id="greeting"></span> · <span id="date"></span></span>
+    </div>
+    <div class="pages-wrap">
+      <button id="pages-prev" type="button" class="pages-arrow" title="Scroll pages left" aria-label="Scroll pages left">‹</button>
+      <nav id="pages" aria-label="Pages"></nav>
+      <button id="pages-next" type="button" class="pages-arrow" title="Scroll pages right" aria-label="Scroll pages right">›</button>
+      <button id="btn-add-page" type="button" class="pages-add" title="New page" aria-label="New page">+</button>
+    </div>
+    <div class="topbar-spacer" aria-hidden="true"></div>
+  </header>
+
+  <!-- Search lives in an overlay, opened from the dock or with / -->
+  <div id="search-overlay" hidden>
+    <div class="search-wrap">
+      <span class="search-icon" aria-hidden="true">⌕</span>
+      <input id="search" type="text" placeholder="Search links" autocomplete="off" spellcheck="false" aria-label="Search links">
+      <select id="search-scope" title="Search scope" aria-label="Search scope">
+        <option value="all">All pages</option>
+        <option value="page">This page</option>
+      </select>
+      <label class="exact-chip" title="Exact match"><input id="search-exact" type="checkbox"><span>Exact</span></label>
+      <kbd class="search-kbd" aria-hidden="true">esc</kbd>
+      <div id="search-hint" hidden>Enter opens first match · no match = Google · Esc closes</div>
+    </div>
+  </div>
+
+  <!-- Right-edge floating dock -->
+  <nav id="dock" aria-label="Tools">
+    <button id="btn-search" type="button" class="dock-btn" title="Search (/)" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg></button>
+    <button id="btn-import" type="button" class="dock-btn" title="Import bookmarks / link file" aria-label="Import"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4.5-4.5M12 15 7.5 10.5M4 19h16"/></svg></button>
+    <button id="btn-privacy" type="button" class="dock-btn" title="Privacy blur (p)" aria-label="Privacy blur"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12s3.5-6 9-6c2 0 3.7.8 5.1 1.9M21 12s-3.5 6-9 6c-2 0-3.7-.8-5.1-1.9M4 4l16 16"/></svg></button>
+    <button id="btn-trash" type="button" class="dock-btn" title="Trash" aria-label="Trash"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2m3 0-1 13a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1L6 7"/></svg><span id="trash-count"></span></button>
+    <button id="btn-settings" type="button" class="dock-btn" title="Settings" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg></button>
+  </nav>
+
+  <button id="btn-wallpaper" type="button" class="dock-btn wallpaper-btn" title="Wallpaper" aria-label="Wallpaper"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="m5 17 4.5-4 3 2.5L16 12l3 3"/></svg></button>
+
+  <!-- First-run hint: Chrome's grey footer bar (dismiss once, never again) -->
+  <div id="footer-hint" hidden role="note">
+    <button id="footer-hint-close" type="button" title="Dismiss" aria-label="Dismiss">×</button>
+    <div id="footer-lottie" class="lottie-host footer-lottie" aria-hidden="true"></div>
+    <p class="fh-title">Grey bar at the bottom?</p>
+    <p>That's Chrome's footer — no extension can remove it, but you can hide it once: right-click the bar → <b>Hide footer on New Tab page</b>.</p>
+    <img class="guide-thumb" src="hide-footer-guide.webp" alt="Right-click the grey footer bar, then click Hide footer on New Tab page">
+    <div class="fh-actions">
+      <button id="btn-chrome-settings" type="button">Open Chrome settings</button>
+      <a href="https://refrased.dev/frameboard#hide-footer" target="_blank" rel="noopener noreferrer">Full guide with screenshots</a>
+    </div>
+  </div>
+
+  <main id="boards" aria-label="Boards"></main>
+  <p id="empty-search" hidden>No links match. Press Enter to Google it.</p>
+
+  <div id="toast" role="status" hidden></div>
+
+  <!-- Generic modal -->
+  <div id="modal-backdrop" hidden>
+    <div id="modal" role="dialog" aria-modal="true">
+      <h2 id="modal-title"></h2>
+      <div id="modal-body"></div>
+      <div class="modal-actions">
+        <button id="modal-cancel" type="button" class="ghost">Cancel</button>
+        <button id="modal-ok" type="button" class="primary">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings drawer -->
+  <aside id="settings" hidden aria-label="Settings">
+    <div class="drawer-head">
+      <h2>Settings</h2>
+      <button id="settings-close" type="button" class="ghost">Close</button>
+    </div>
+
+    <h3>Arrangement</h3>
+    <div class="layout-picker" id="arrangement-picker" role="group" aria-label="Arrangement"><!-- rendered from ARRANGEMENTS in core.js --></div>
+    <p class="hint">Where boards sit. Center Stage keeps the middle clear so your wallpaper shows. Press <kbd>a</kbd> anywhere to cycle arrangements.</p>
+
+    <h3>Layout style</h3>
+    <div class="layout-picker" id="layout-picker" role="group" aria-label="Layout">
+      <button type="button" class="layout-opt" data-layout="sleek" title="Glass masonry boards"><span class="lp-preview lp-sleek" aria-hidden="true"><i></i><i></i><i></i></span><span class="lp-label">Sleek</span></button>
+      <button type="button" class="layout-opt" data-layout="minimal" title="Plain text rows, no cards"><span class="lp-preview lp-minimal" aria-hidden="true"><i></i><i></i><i></i></span><span class="lp-label">Minimal</span></button>
+      <button type="button" class="layout-opt" data-layout="brutal" title="Hard borders, monospace, no blur"><span class="lp-preview lp-brutal" aria-hidden="true"><i></i><i></i><i></i></span><span class="lp-label">Brutal</span></button>
+      <button type="button" class="layout-opt" data-layout="circles" title="Round favicon tiles"><span class="lp-preview lp-circles" aria-hidden="true"><i></i><i></i><i></i></span><span class="lp-label">Circles</span></button>
+      <button type="button" class="layout-opt" data-layout="pills" title="Oval link chips"><span class="lp-preview lp-pills" aria-hidden="true"><i></i><i></i><i></i></span><span class="lp-label">Pills</span></button>
+      <button type="button" class="layout-opt" data-layout="blocks" title="Rectangle tile grid"><span class="lp-preview lp-blocks" aria-hidden="true"><i></i><i></i><i></i></span><span class="lp-label">Blocks</span></button>
+      <button type="button" class="layout-opt" data-layout="neon" title="Glow outlines, cyber"><span class="lp-preview lp-neon" aria-hidden="true"><i></i><i></i><i></i></span><span class="lp-label">Neon</span></button>
+      <button type="button" class="layout-opt" data-layout="paper" title="Light cards, dark text"><span class="lp-preview lp-paper" aria-hidden="true"><i></i><i></i><i></i></span><span class="lp-label">Paper</span></button>
+      <button type="button" class="layout-opt" data-layout="terminal" title="Mono green-on-black"><span class="lp-preview lp-terminal" aria-hidden="true"><i></i><i></i><i></i></span><span class="lp-label">Terminal</span></button>
+      <button type="button" class="layout-opt" data-layout="aurora" title="Iridescent gradient glass"><span class="lp-preview lp-aurora" aria-hidden="true"><i></i><i></i><i></i></span><span class="lp-label">Aurora</span></button>
+      <button type="button" class="layout-opt" data-layout="mono" title="Black and white only"><span class="lp-preview lp-mono" aria-hidden="true"><i></i><i></i><i></i></span><span class="lp-label">Mono</span></button>
+      <button type="button" class="layout-opt" data-layout="candy" title="Pastel boards, dark text"><span class="lp-preview lp-candy" aria-hidden="true"><i></i><i></i><i></i></span><span class="lp-label">Candy</span></button>
+      <button type="button" class="layout-opt" data-layout="ocean" title="Deep teal wave glass"><span class="lp-preview lp-ocean" aria-hidden="true"><i></i><i></i><i></i></span><span class="lp-label">Ocean</span></button>
+      <button type="button" class="layout-opt" data-layout="sunset" title="Warm gradient boards"><span class="lp-preview lp-sunset" aria-hidden="true"><i></i><i></i><i></i></span><span class="lp-label">Sunset</span></button>
+      <button type="button" class="layout-opt" data-layout="retro" title="70s cream, brown and orange"><span class="lp-preview lp-retro" aria-hidden="true"><i></i><i></i><i></i></span><span class="lp-label">Retro</span></button>
+      <button type="button" class="layout-opt" data-layout="sketch" title="Hand-drawn notebook boards"><span class="lp-preview lp-sketch" aria-hidden="true"><i></i><i></i><i></i></span><span class="lp-label">Sketch</span></button>
+      <button type="button" class="layout-opt" data-layout="wireframe" title="Blueprint outline boards"><span class="lp-preview lp-wireframe" aria-hidden="true"><i></i><i></i><i></i></span><span class="lp-label">Wireframe</span></button>
+      <button type="button" class="layout-opt" data-layout="random" title="Re-rolls layout + wallpaper + accent every new tab"><span class="lp-preview lp-random" aria-hidden="true">?</span><span class="lp-label">Random</span></button>
+    </div>
+    <div class="row">
+      <button id="btn-surprise" type="button">Surprise me</button>
+    </div>
+    <p class="hint">Random re-rolls layout + wallpaper + accent on every new tab. Surprise me rolls once and keeps it. Press <kbd>l</kbd> anywhere to cycle layouts.</p>
+
+    <h3 id="settings-wallpaper-head">Wallpaper</h3>
+    <div class="gallery" id="wallpaper-swatches"><!-- rendered from WALLPAPERS config in core.js --></div>
+    <div class="row">
+      <label class="file-btn">Use my image / GIF / video<input id="wallpaper-file" type="file" accept="image/*,video/mp4,video/webm" hidden></label>
+      <button id="wallpaper-remove" type="button" class="ghost" hidden>Remove custom</button>
+    </div>
+    <p class="hint">Static images are downscaled to max 1920px. GIFs (max 25 MB) and MP4/WebM loops (max 50 MB) are stored as-is and animate; video pauses when the tab is hidden. Everything stays local in IndexedDB. Gradients cost almost nothing.</p>
+    <label class="check-row"><input id="pause-animated" type="checkbox"> Battery saver — pause animated wallpaper</label>
+    <label class="slider">Dim <input id="dim-range" type="range" min="0" max="0.85" step="0.05"></label>
+    <h3>Get wallpapers</h3>
+    <div class="col" id="wallpaper-sources"><!-- rendered from WALLPAPER_SOURCES in core.js --></div>
+    <p class="hint">Free sources — download an image, GIF or video loop there, then upload it above as a custom wallpaper. The extension itself fetches nothing.</p>
+
+    <h3>Accent</h3>
+    <div class="swatches" id="accent-swatches">
+      <button type="button" data-accent="#ff4655" class="sw-dot" title="Refrase Red"></button>
+      <button type="button" data-accent="#e8b04b" class="sw-dot" title="Gold"></button>
+      <button type="button" data-accent="#9b7bff" class="sw-dot" title="Violet"></button>
+      <button type="button" data-accent="#2dd4bf" class="sw-dot" title="Teal"></button>
+      <button type="button" data-accent="#f5f2ec" class="sw-dot" title="Bone"></button>
+    </div>
+
+    <h3 id="settings-import-head">Your data</h3>
+    <p class="hint" id="usage">—</p>
+    <div class="col">
+      <button id="btn-import-bookmarks" type="button">Import Chrome bookmarks</button>
+      <label class="file-btn">Import link file (.html / .txt / .md)<input id="link-file" type="file" accept=".html,.htm,.txt,.md,text/html,text/plain,text/markdown" hidden></label>
+      <button id="btn-export" type="button">Export backup (JSON)</button>
+      <label class="file-btn">Import backup<input id="import-file" type="file" accept="application/json,.json" hidden></label>
+    </div>
+    <p class="hint">Everything lives in chrome.storage.local on this machine. No account, no cloud, no telemetry.</p>
+
+    <h3>Remove Chrome's grey footer bar</h3>
+    <p class="hint">Chrome draws a grey bar (with "Customize Chrome") under every extension new tab. No extension can remove it — but you can hide it once, for good:</p>
+    <ul class="keys">
+      <li>Right-click the grey bar → <b>Hide footer on New Tab page</b></li>
+      <li>Or: <b>Customize Chrome</b> → <b>Footer</b> → turn off <b>Show footer on New Tab page</b></li>
+    </ul>
+    <img class="guide-thumb" src="hide-footer-guide.webp" alt="Right-click the grey footer bar, then click Hide footer on New Tab page">
+    <div class="row">
+      <button id="btn-chrome-settings-2" type="button">Open Chrome settings</button>
+    </div>
+    <p class="hint"><a class="guide-link" href="https://refrased.dev/frameboard#hide-footer" target="_blank" rel="noopener noreferrer">Full guide with screenshots</a></p>
+
+    <h3>Shortcuts</h3>
+    <ul class="keys">
+      <li><kbd>/</kbd> search</li>
+      <li><kbd>n</kbd> new link</li>
+      <li><kbd>b</kbd> new board</li>
+      <li><kbd>p</kbd> privacy blur</li>
+      <li><kbd>l</kbd> cycle layout style</li>
+      <li><kbd>a</kbd> cycle arrangement</li>
+      <li><kbd>1</kbd>–<kbd>9</kbd> switch page</li>
+      <li><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Y</kbd> quick-save tab to Inbox</li>
+    </ul>
+  </aside>
+
+  <!-- Trash drawer -->
+  <aside id="trash" hidden aria-label="Trash">
+    <div class="drawer-head">
+      <h2>Trash</h2>
+      <button id="trash-close" type="button" class="ghost">Close</button>
+    </div>
+    <p class="hint">Deleted links rest here for 30 days, then purge themselves.</p>
+    <div id="trash-list"></div>
+    <button id="trash-empty" type="button" class="danger" hidden>Empty trash</button>
+  </aside>
+
+  <script src="core.js"></script>
+  <script src="newtab.js"></script>
+</body>
+</html>

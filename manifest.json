@@ -1,0 +1,44 @@
+{
+  "action": {
+    "default_icon": {
+      "128": "icons/icon128.png",
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png"
+    },
+    "default_popup": "popup.html",
+    "default_title": "Save this page to Frameboard"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "chrome_url_overrides": {
+    "newtab": "newtab.html"
+  },
+  "commands": {
+    "quick-save": {
+      "description": "Quick-save current tab to the Frameboard Inbox board",
+      "suggested_key": {
+        "default": "Ctrl+Shift+Y",
+        "mac": "Command+Shift+Y"
+      }
+    }
+  },
+  "description": "Free, open-source new tab bookmark boards. Center-stage arrangements keep your wallpaper visible, 18 styles, animated wallpapers, smart search. Local-only: no account, no tracking.",
+  "icons": {
+    "128": "icons/icon128.png",
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png"
+  },
+  "manifest_version": 3,
+  "name": "Frameboard by Refrased",
+  "permissions": [
+    "bookmarks",
+    "storage",
+    "favicon",
+    "contextMenus",
+    "activeTab"
+  ],
+  "version": "1.6.0"
+}

@@ -1,0 +1,20 @@
+*{box-sizing:border-box}
+body{margin:0;width:320px;padding:14px;background:#0a0a0b;color:#f5f2ec;
+  font:13px/1.45 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.head{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.head img{border-radius:6px}
+.head strong{letter-spacing:.14em}
+.head span{color:#8e8b84;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+label{display:block;margin-bottom:10px;color:#8e8b84;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+input,select{display:block;width:100%;margin-top:4px;padding:8px 10px;border-radius:8px;
+  border:1px solid rgba(245,242,236,.14);background:rgba(245,242,236,.05);color:#f5f2ec;
+  font:13px Inter,system-ui,sans-serif;text-transform:none;letter-spacing:0;outline:none}
+input:focus,select:focus{border-color:#ff4655}
+select option,select optgroup{background:#141416;color:#f5f2ec}
+.note{margin:0 0 10px;color:#ffb3ba;font-size:12px}
+.row{display:flex;gap:8px;justify-content:flex-end}
+button{padding:8px 14px;border-radius:8px;border:1px solid rgba(245,242,236,.16);
+  background:transparent;color:#f5f2ec;font:600 13px Inter,system-ui,sans-serif;cursor:pointer}
+button:hover{border-color:rgba(245,242,236,.4)}
+.primary{background:#ff4655;border-color:#ff4655;color:#fff}
+.primary:hover{background:#ff5c6c;border-color:#ff5c6c}
