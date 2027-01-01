@@ -1337,3 +1337,130 @@ body[data-arrangement="bottom-row"] .board,
 body[data-arrangement="top-shelf"] .board,
 body[data-arrangement="bottom-row"] .add-board,
 body[data-arrangement="top-shelf"] .add-board{width:272px}
+
+/* ---------- UX pass: Fitts / Hick / Jakob / Miller / Proximity /
+   Von Restorff / aesthetic-usability (overrides only; styles above intact) ---------- */
+
+/* Fitts: main targets >= 40px tall, secondary icon targets >= 32px.
+   Compact arrangements shrank link rows to ~33px and icon buttons to ~18px. */
+.link{min-height:40px}
+.add-link{min-height:40px;opacity:.5}
+.board:hover .add-link,.board:focus-within .add-link{opacity:1}
+.board-count{opacity:.65}
+.page-tab{min-height:40px}
+.page-tab .tab-x{padding:6px 2px 6px 8px;margin-left:2px}
+.pages-arrow,.pages-add{width:40px;height:40px}
+.icon-btn{
+  min-width:32px;min-height:32px;padding:4px 6px;
+  display:inline-grid;place-items:center;
+}
+button,.file-btn,.source-link{min-height:40px}
+.source-link{display:flex;align-items:center}
+input[type="text"],select{min-height:44px}
+#search{min-height:44px}
+#search-scope{min-height:36px;padding:6px 4px}
+.exact-chip{min-height:36px}
+.sw-dot{width:40px;height:40px}
+.check-row,.slider{min-height:40px;margin-top:6px}
+#footer-hint-close{width:36px;height:36px}
+.trash-item{min-height:52px}
+
+/* Jakob + Von Restorff: labelled search pill in the familiar top-bar spot,
+   the one accent-ringed primary action on the main view (dock icon stays). */
+.topbar-spacer{display:flex;justify-content:flex-end}
+.search-pill{
+  display:inline-flex;align-items:center;gap:9px;min-height:40px;
+  padding:0 10px 0 16px;border-radius:999px;min-width:188px;
+  background:rgba(12,12,14,.52);color:rgba(245,242,236,.82);
+  border:1px solid color-mix(in srgb,var(--accent) 45%,rgba(245,242,236,.14));
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  font-weight:550;
+}
+.search-pill:hover{color:var(--bone);border-color:var(--accent)}
+.search-pill svg{
+  width:16px;height:16px;flex:none;fill:none;stroke:var(--accent);
+  stroke-width:2;stroke-linecap:round;
+}
+.search-pill-label{flex:1;text-align:left;white-space:nowrap}
+.search-pill kbd{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 45%,transparent)}
+@media (max-width:1100px){
+  .search-pill{min-width:0;padding:0 12px}
+  .search-pill-label{display:none}
+}
+@media (max-width:760px){ .search-pill{display:none} }
+
+/* Jakob + Proximity: dock icons get a visible label next to the icon on
+   hover/focus instead of relying on the slow native tooltip. */
+.dock-btn::after{
+  content:attr(aria-label);
+  position:absolute;right:calc(100% + 10px);top:50%;
+  transform:translateY(-50%) translateX(4px);
+  padding:5px 11px;border-radius:999px;white-space:nowrap;
+  background:rgba(16,16,19,.92);border:1px solid var(--line);
+  color:var(--bone);font-size:12px;font-weight:600;line-height:1.3;
+  opacity:0;pointer-events:none;transition:opacity .14s,transform .14s;
+}
+.dock-btn:hover::after,.dock-btn:focus-visible::after{
+  opacity:1;transform:translateY(-50%) translateX(0);
+}
+.wallpaper-btn::after{right:auto;left:calc(100% + 10px);transform:translateY(-50%) translateX(-4px)}
+.wallpaper-btn:hover::after,.wallpaper-btn:focus-visible::after{transform:translateY(-50%) translateX(0)}
+
+/* Von Restorff: exactly one accent-highlighted selection per picker,
+   and the active page tab reads at a glance. */
+.layout-opt.active,.sw-wrap.active{
+  border-color:var(--accent);
+  background:color-mix(in srgb,var(--accent) 10%,transparent);
+}
+.sw-dot.active{outline-color:var(--accent)}
+.page-tab.active{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 55%,transparent)}
+
+/* Destructive actions: separated from safe neighbours and tinted. */
+.icon-btn.danger-icon{margin-left:8px;color:#ff8f9a}
+.icon-btn.danger-icon:hover{
+  color:#fff;background:rgba(255,70,85,.28);border-color:rgba(255,70,85,.55);
+}
+#trash-empty{margin-top:26px}
+
+/* Hick: long pickers show the likely choices first; the rest sit behind
+   one labelled "Show all N" toggle (the active choice is never hidden). */
+.picker-overflow{display:none!important}
+.picker-more{
+  width:100%;margin:8px 0;border-style:dashed;color:var(--ash);
+  background:transparent;font-weight:600;
+}
+.picker-more:hover{color:var(--bone)}
+.layout-picker,.gallery{margin-bottom:0}
+
+/* Miller + Proximity: settings chunked into separated groups; each heading
+   sits close to its controls, groups get the big gap. */
+.settings-section{border-top:1px solid var(--line);margin-top:26px;padding-top:20px}
+.settings-section:first-of-type{border-top:0;margin-top:10px;padding-top:6px}
+aside h3{
+  margin:20px 0 8px;font-size:13px;font-weight:700;letter-spacing:.02em;
+  text-transform:none;color:var(--bone);
+}
+.settings-section>h3:first-child{margin-top:0}
+.hint{margin:8px 0 0;line-height:1.5}
+.keys-grid{
+  display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;align-items:start;
+}
+.keys-grid li{margin-bottom:0}
+.keys-grid li:last-child{grid-column:1/-1}
+
+/* Jakob: drawer head (title + Close) stays pinned while settings scroll. */
+.drawer-head{
+  position:sticky;top:-20px;z-index:3;
+  margin:-20px -20px 4px;padding:18px 20px 12px;
+  background:#101012;border-bottom:1px solid var(--line);
+}
+
+/* Aesthetic-usability: press feedback + short entrances (reduced-motion
+   rule above still disables all of it). */
+button:active{transform:translateY(1px)}
+.dock-btn:active{transform:translateX(-2px) scale(.96)}
+.wallpaper-btn:active{transform:translateY(-2px) scale(.96)}
+@keyframes fb-search-in{from{opacity:0;transform:translateY(-8px) scale(.99)}to{opacity:1;transform:none}}
+.search-wrap{animation:fb-search-in .16s ease-out}
+@keyframes fb-drawer-in{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+aside{animation:fb-drawer-in .18s ease-out}

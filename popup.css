@@ -18,3 +18,7 @@ button{padding:8px 14px;border-radius:8px;border:1px solid rgba(245,242,236,.16)
 button:hover{border-color:rgba(245,242,236,.4)}
 .primary{background:#ff4655;border-color:#ff4655;color:#fff}
 .primary:hover{background:#ff5c6c;border-color:#ff5c6c}
+/* UX pass (Fitts): comfortable targets; Save stays the one accent primary. */
+input,select{min-height:44px}
+button{min-height:40px;padding:8px 18px}
+#save{min-width:96px}

@@ -161,6 +161,7 @@ function applySettings() {
     }
   }
   updateTrashCount();
+  refreshPickerMore();
 }
 
 function setLayout(id, quiet) {
@@ -425,14 +426,14 @@ function render() {
     if (searchingAll && boardPage.id !== page.id) {
       head.appendChild(el("span", "board-page-tag", boardPage.name));
     }
-    head.appendChild(el("span", "board-count", String(board.links.length)));
+    head.appendChild(el("span", "board-count", board.links.length.toLocaleString()));
     var openAll = el("button", "icon-btn", "↗");
     openAll.type = "button"; openAll.title = "Open all links in this board";
     openAll.addEventListener("click", function () { openAllLinks(board); });
     var rename = el("button", "icon-btn", "✎");
     rename.type = "button"; rename.title = "Rename board";
     rename.addEventListener("click", function () { renameBoard(board); });
-    var del = el("button", "icon-btn", "×");
+    var del = el("button", "icon-btn danger-icon", "×");
     del.type = "button"; del.title = "Delete board (links go to trash)";
     del.addEventListener("click", function () { deleteBoard(boardPage, board); });
     var actions = el("span", "board-actions");
@@ -527,7 +528,7 @@ function renderLink(board, link) {
     e.preventDefault(); e.stopPropagation();
     editLink(board, link);
   });
-  var del = el("button", "icon-btn", "×");
+  var del = el("button", "icon-btn danger-icon", "×");
   del.type = "button"; del.title = "Delete link (goes to trash)";
   del.addEventListener("click", function (e) {
     e.preventDefault(); e.stopPropagation();
@@ -631,11 +632,21 @@ function openModal(title, fields, okLabel, onOk) {
     var input;
     if (f.type === "select") {
       input = el("select");
-      f.options.forEach(function (o) {
+      var addOpt = function (parent, o) {
         var opt = el("option", null, o.label);
         opt.value = o.value;
-        input.appendChild(opt);
-      });
+        parent.appendChild(opt);
+      };
+      if (f.groups) {
+        f.groups.forEach(function (g) {
+          var group = el("optgroup");
+          group.label = g.label;
+          g.options.forEach(function (o) { addOpt(group, o); });
+          input.appendChild(group);
+        });
+      } else {
+        f.options.forEach(function (o) { addOpt(input, o); });
+      }
       input.value = f.value;
     } else {
       input = el("input");
@@ -679,20 +690,19 @@ $("modal").addEventListener("keydown", function (e) {
 });
 
 /* ---------- CRUD flows ---------- */
-function boardOptions() {
-  var opts = [];
-  state.pages.forEach(function (p) {
-    p.boards.forEach(function (b) {
-      opts.push({ value: b.id, label: p.name + " / " + b.name });
-    });
+function boardOptionGroups() {
+  return state.pages.map(function (p) {
+    return {
+      label: p.name,
+      options: p.boards.map(function (b) { return { value: b.id, label: b.name }; })
+    };
   });
-  return opts;
 }
 function editLink(board, link) {
   openModal(link ? "Edit link" : "Add link", [
     { key: "title", label: "Title", value: link ? link.title : "", placeholder: "GitHub" },
     { key: "url", label: "URL", value: link ? link.url : "", placeholder: "github.com" },
-    { key: "boardId", label: "Board", type: "select", value: board.id, options: boardOptions() }
+    { key: "boardId", label: "Board", type: "select", value: board.id, groups: boardOptionGroups() }
   ], link ? "Save" : "Add", function (v) {
     var url = C.normalizeUrl(v.url);
     if (!url) return "That URL doesn't look right.";
@@ -840,6 +850,7 @@ function closeSearch(clear) {
   document.body.classList.remove("search-open");
 }
 $("btn-search").addEventListener("click", openSearch);
+$("btn-search-top").addEventListener("click", openSearch);
 $("search-overlay").addEventListener("click", function (e) {
   if (e.target === this) closeSearch(true);
 });
@@ -966,7 +977,7 @@ function refreshUsage() {
   chrome.storage.local.getBytesInUse(null, function (bytes) {
     var kb = (bytes / 1024).toFixed(1);
     $("usage").textContent =
-      C.countLinks(state) + " links · " + state.pages.length + " page(s) · " +
+      C.countLinks(state).toLocaleString() + " links · " + state.pages.length + " page(s) · " +
       kb + " KB in chrome.storage.local" +
       (state.settings.customWallpaper
         ? " · custom " + (state.settings.customWallpaperKind || "image") + " wallpaper in IndexedDB"
@@ -1046,6 +1057,67 @@ renderGallery();
     picker.appendChild(btn);
   });
 })();
+
+/* ---------- picker "More" (Hick: likely first, rest behind one toggle) ----------
+   The active choice is never hidden, even when it sits past the cut, so
+   cycling with l/a or Surprise me can't strand the selection off-screen. */
+var pickerMoreState = {};
+function refreshPickerMore() {
+  Object.keys(pickerMoreState).forEach(function (id) {
+    var cfg = pickerMoreState[id];
+    var items = Array.prototype.slice.call(
+      $(id).querySelectorAll(cfg.itemSelector));
+    var countable = items.filter(function (i) { return !i.hidden; }).length;
+    items.forEach(function (item, idx) {
+      var keep = cfg.expanded || idx < cfg.visible ||
+        item.classList.contains("active") ||
+        (cfg.alwaysShow && item.matches(cfg.alwaysShow));
+      item.classList.toggle("picker-overflow", !keep);
+    });
+    cfg.toggle.hidden = countable <= cfg.visible;
+    cfg.toggle.setAttribute("aria-expanded", cfg.expanded ? "true" : "false");
+    cfg.toggle.textContent = cfg.expanded
+      ? "Show fewer " + cfg.noun
+      : "Show all " + countable + " " + cfg.noun;
+  });
+}
+function setupPickerMore(id, itemSelector, visible, noun, alwaysShow) {
+  var toggle = el("button", "picker-more");
+  toggle.type = "button";
+  toggle.setAttribute("aria-controls", id);
+  toggle.setAttribute("aria-expanded", "false");
+  $(id).insertAdjacentElement("afterend", toggle);
+  pickerMoreState[id] = {
+    itemSelector: itemSelector, visible: visible, noun: noun,
+    alwaysShow: alwaysShow || null, expanded: false, toggle: toggle
+  };
+  toggle.addEventListener("click", function () {
+    pickerMoreState[id].expanded = !pickerMoreState[id].expanded;
+    refreshPickerMore();
+  });
+}
+/* Likely-first order for the pickers only; l/a cycling keeps core order. */
+function reorderPicker(id, itemSelector, key, preferred) {
+  var container = $(id);
+  var items = Array.prototype.slice.call(container.querySelectorAll(itemSelector));
+  items.sort(function (a, b) {
+    var ia = preferred.indexOf(a.dataset[key]);
+    var ib = preferred.indexOf(b.dataset[key]);
+    return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+  });
+  items.forEach(function (item) { container.appendChild(item); });
+}
+reorderPicker("arrangement-picker", ".layout-opt", "arrangement",
+  ["center-stage", "full-grid", "split", "bottom-row",
+   "left-rail", "right-rail", "corners", "top-shelf"]);
+reorderPicker("layout-picker", ".layout-opt", "layout",
+  ["sleek", "minimal", "blocks", "pills", "circles", "paper", "neon", "aurora",
+   "brutal", "terminal", "mono", "candy", "ocean", "sunset", "retro", "sketch",
+   "wireframe", "random"]);
+setupPickerMore("arrangement-picker", ".layout-opt", 4, "arrangements");
+setupPickerMore("layout-picker", ".layout-opt", 8, "styles");
+setupPickerMore("wallpaper-swatches", ".sw-wrap", 6, "wallpapers", "#sw-custom");
+refreshPickerMore();
 document.querySelectorAll("#layout-picker .layout-opt").forEach(function (b) {
   b.addEventListener("click", function () { setLayout(b.dataset.layout); });
 });
@@ -1223,7 +1295,7 @@ function renderTrash() {
       save(); render(); renderTrash();
       toast("Restored to Inbox");
     });
-    var forever = el("button", "icon-btn", "×");
+    var forever = el("button", "icon-btn danger-icon", "×");
     forever.type = "button"; forever.title = "Delete forever";
     forever.addEventListener("click", function () {
       state.trash = state.trash.filter(function (t) { return t !== item; });

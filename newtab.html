@@ -23,7 +23,13 @@
       <button id="pages-next" type="button" class="pages-arrow" title="Scroll pages right" aria-label="Scroll pages right">›</button>
       <button id="btn-add-page" type="button" class="pages-add" title="New page" aria-label="New page">+</button>
     </div>
-    <div class="topbar-spacer" aria-hidden="true"></div>
+    <div class="topbar-spacer">
+      <button id="btn-search-top" type="button" class="search-pill" title="Search links (/)" aria-label="Search links">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <span class="search-pill-label">Search links</span>
+        <kbd aria-hidden="true">/</kbd>
+      </button>
+    </div>
   </header>
 
   <!-- Search lives in an overlay, opened from the dock or with / -->
@@ -89,6 +95,7 @@
       <button id="settings-close" type="button" class="ghost">Close</button>
     </div>
 
+    <section class="settings-section" aria-label="Boards">
     <h3>Arrangement</h3>
     <div class="layout-picker" id="arrangement-picker" role="group" aria-label="Arrangement"><!-- rendered from ARRANGEMENTS in core.js --></div>
     <p class="hint">Where boards sit. Center Stage keeps the middle clear so your wallpaper shows. Press <kbd>a</kbd> anywhere to cycle arrangements.</p>
@@ -118,6 +125,9 @@
       <button id="btn-surprise" type="button">Surprise me</button>
     </div>
     <p class="hint">Random re-rolls layout + wallpaper + accent on every new tab. Surprise me rolls once and keeps it. Press <kbd>l</kbd> anywhere to cycle layouts.</p>
+    </section>
+
+    <section class="settings-section" aria-label="Wallpaper and accent">
 
     <h3 id="settings-wallpaper-head">Wallpaper</h3>
     <div class="gallery" id="wallpaper-swatches"><!-- rendered from WALLPAPERS config in core.js --></div>
@@ -140,17 +150,21 @@
       <button type="button" data-accent="#2dd4bf" class="sw-dot" title="Teal"></button>
       <button type="button" data-accent="#f5f2ec" class="sw-dot" title="Bone"></button>
     </div>
+    </section>
 
+    <section class="settings-section" aria-label="Your data">
     <h3 id="settings-import-head">Your data</h3>
     <p class="hint" id="usage">—</p>
     <div class="col">
-      <button id="btn-import-bookmarks" type="button">Import Chrome bookmarks</button>
+      <button id="btn-import-bookmarks" type="button" class="primary">Import Chrome bookmarks</button>
       <label class="file-btn">Import link file (.html / .txt / .md)<input id="link-file" type="file" accept=".html,.htm,.txt,.md,text/html,text/plain,text/markdown" hidden></label>
       <button id="btn-export" type="button">Export backup (JSON)</button>
       <label class="file-btn">Import backup<input id="import-file" type="file" accept="application/json,.json" hidden></label>
     </div>
     <p class="hint">Everything lives in chrome.storage.local on this machine. No account, no cloud, no telemetry.</p>
+    </section>
 
+    <section class="settings-section" aria-label="Help">
     <h3>Remove Chrome's grey footer bar</h3>
     <p class="hint">Chrome draws a grey bar (with "Customize Chrome") under every extension new tab. No extension can remove it — but you can hide it once, for good:</p>
     <ul class="keys">
@@ -164,7 +178,7 @@
     <p class="hint"><a class="guide-link" href="https://refrased.dev/frameboard#hide-footer" target="_blank" rel="noopener noreferrer">Full guide with screenshots</a></p>
 
     <h3>Shortcuts</h3>
-    <ul class="keys">
+    <ul class="keys keys-grid">
       <li><kbd>/</kbd> search</li>
       <li><kbd>n</kbd> new link</li>
       <li><kbd>b</kbd> new board</li>
@@ -174,6 +188,7 @@
       <li><kbd>1</kbd>–<kbd>9</kbd> switch page</li>
       <li><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Y</kbd> quick-save tab to Inbox</li>
     </ul>
+    </section>
   </aside>
 
   <!-- Trash drawer -->
